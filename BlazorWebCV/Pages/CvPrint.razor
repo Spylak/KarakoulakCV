@@ -1,0 +1,131 @@
+@page "/cv"
+@layout CvLayout
+@inject CvData Cv
+@inject IJSRuntime JS
+
+<PageTitle>@Cv.Name – CV</PageTitle>
+<HeadContent>
+    <link rel="stylesheet" href="css/cv.css"/>
+    <meta name="robots" content="noindex"/>
+</HeadContent>
+
+<div class="cv-toolbar">
+    <a href="/" class="cv-btn">← Back to site</a>
+    <button type="button" class="cv-btn cv-btn-primary" @onclick="PrintAsync">Save as PDF</button>
+</div>
+
+<div class="cv">
+    <aside class="cv-left">
+        <div class="cv-photo">
+            <img src="@Cv.Photo" alt="@Cv.Name"/>
+        </div>
+        <div class="cv-name">
+            <h1>@Cv.Name</h1>
+            <div class="cv-title">@Cv.Title</div>
+        </div>
+
+        <section>
+            <h2>Profile</h2>
+            <p>@Cv.CvProfile</p>
+        </section>
+
+        <section>
+            <h2>Contact</h2>
+            @if (!string.IsNullOrWhiteSpace(Cv.Phone))
+            {
+                <div class="cv-info"><span class="cv-label">Mobile</span><a href="tel:@Cv.Phone.Replace(" ", "")">@Cv.Phone</a></div>
+            }
+            <div class="cv-info"><span class="cv-label">Email</span><a href="mailto:@Cv.Email">@Cv.Email</a></div>
+            <div class="cv-info"><span class="cv-label">Location</span><span>@Cv.Location</span></div>
+            @foreach (var link in Cv.Links)
+            {
+                <div class="cv-info"><span class="cv-label">@link.Label</span><a class="cv-link" href="@link.Url">@link.Display</a></div>
+            }
+            @foreach (var detail in Cv.CvDetails)
+            {
+                <div class="cv-info"><span class="cv-label">@detail.Label</span><span>@detail.Value</span></div>
+            }
+        </section>
+
+        <section>
+            <h2>Technologies &amp; Skills</h2>
+            @foreach (var group in Cv.Skills)
+            {
+                <div class="cv-tech">
+                    <span class="cv-tech-name">@group.Name</span>
+                    <span class="cv-tech-desc">@string.Join(", ", group.Items)</span>
+                </div>
+            }
+        </section>
+
+        <section>
+            <h2>Languages</h2>
+            <ul>
+                @foreach (var lang in Cv.Languages)
+                {
+                    <li>@lang.Name (@lang.Level)</li>
+                }
+            </ul>
+        </section>
+    </aside>
+
+    <main class="cv-right">
+        <h2 class="cv-heading">Experience</h2>
+        @foreach (var job in Cv.Experience)
+        {
+            <article class="cv-job">
+                <div class="cv-job-head">
+                    <span class="cv-org">@JobTitle(job)</span>
+                    <span class="cv-meta">@job.Location, @Period.Compact(job.Start, job.End)</span>
+                </div>
+                <ul class="cv-bullets">
+                    @foreach (var h in job.Highlights)
+                    {
+                        <li>@h</li>
+                    }
+                </ul>
+                @if (job.Stack.Count > 0)
+                {
+                    <div class="cv-stack"><strong>Stack:</strong> @string.Join(" · ", job.Stack)</div>
+                }
+            </article>
+        }
+
+        <h2 class="cv-heading cv-heading-edu">Education</h2>
+        @foreach (var edu in Cv.Education)
+        {
+            <div class="cv-edu">
+                <span class="cv-degree">@edu.Degree</span>
+                <span class="cv-sep">·</span>
+                @if (!string.IsNullOrWhiteSpace(edu.Url))
+                {
+                    <a class="cv-link" href="@edu.Url" title="@edu.School">@(edu.SchoolShort ?? edu.School)</a>
+                }
+                else
+                {
+                    <span>@(edu.SchoolShort ?? edu.School)</span>
+                }
+                <span class="cv-edu-date">@Period.Compact(edu.Start, edu.End)</span>
+            </div>
+        }
+    </main>
+</div>
+
+@code {
+    /// <summary>/cv?print=1 opens the browser's print dialog once the page is ready (used by "Download CV").</summary>
+    [SupplyParameterFromQuery(Name = "print")]
+    public string? PrintOnLoad { get; set; }
+
+    private static string JobTitle(Job job) =>
+        job.Company is "" or "Self-employed" ? job.Role : $"{job.Role}, {job.Company}";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && PrintOnLoad is "1" or "true")
+        {
+            await PrintAsync();
+        }
+    }
+
+    private async Task PrintAsync() => await JS.InvokeVoidAsync("site.printWhenReady");
+}

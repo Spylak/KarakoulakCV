@@ -1,0 +1,13 @@
+{
+  "navigationFallback": {
+    "rewrite": "/index.html",
+    "exclude": [ "/_framework/*", "/_content/*", "/css/*", "/js/*", "/images/*", "*.{css,js,json,png,webp,ico,wasm,dat,blat,pdf}" ]
+  },
+  "routes": [
+    { "route": "/cv.html", "redirect": "/cv", "statusCode": 301 }
+  ],
+  "globalHeaders": {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin"
+  }
+}

@@ -1,0 +1,9 @@
+<header class="section-heading">
+    <MudText Typo="Typo.overline" Class="eyebrow">@Eyebrow</MudText>
+    <MudText Typo="Typo.h4" HtmlTag="h2" Class="section-title">@Title</MudText>
+</header>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string? Eyebrow { get; set; }
+}
