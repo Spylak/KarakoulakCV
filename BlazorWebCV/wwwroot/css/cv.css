@@ -1,0 +1,208 @@
+/* Printable CV (/cv). Loaded only while the CV page is mounted. */
+
+:root {
+    --cv-accent: #3949ab;
+    --cv-accent-dark: #37474f;
+    --cv-left-bg: #37474f;
+    --cv-left-text: #eceff1;
+    --cv-left-muted: #b0bec5;
+    --cv-left-border: #546e7a;
+    --cv-left-link: #c5cae9;
+}
+
+html, body {
+    background: #e5e7eb;
+    color: #1a1a1a;
+}
+
+.cv, .cv *, .cv *::before, .cv *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* ── Screen-only toolbar ── */
+.cv-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 12px;
+    background: rgba(229, 231, 235, 0.9);
+    backdrop-filter: blur(6px);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.cv-btn {
+    font: 500 14px/1 inherit;
+    font-family: inherit;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #0f172a;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.cv-btn:hover { background: #f8fafc; }
+.cv-btn-primary { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+.cv-btn-primary:hover { background: #4338ca; }
+
+/* ── Page ── */
+.cv {
+    display: flex;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 8px auto 32px;
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.15);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 9pt;
+    color: #1a1a1a;
+}
+
+.cv a { color: inherit; text-decoration: none; }
+.cv ul { list-style: none; }
+
+/* ── Left column ── */
+.cv-left {
+    width: 72mm;
+    min-width: 72mm;
+    background: var(--cv-left-bg);
+    color: var(--cv-left-text);
+    padding: 18px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.cv-photo { text-align: center; }
+
+.cv-photo img {
+    width: 170px;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.cv-name { text-align: center; }
+.cv-name h1 { font-size: 14pt; letter-spacing: 0.5px; }
+.cv-title { font-size: 9pt; color: var(--cv-left-muted); margin-top: 2px; }
+
+.cv-left h2 {
+    font-size: 10pt;
+    text-align: center;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--cv-left-border);
+    padding-bottom: 3px;
+    margin-bottom: 6px;
+}
+
+.cv-left p,
+.cv-left li { font-size: 8.5pt; line-height: 1.5; }
+
+.cv-info {
+    display: flex;
+    gap: 6px;
+    font-size: 8.5pt;
+    line-height: 1.6;
+}
+
+.cv-label { font-weight: bold; white-space: nowrap; }
+.cv-label::after { content: ":"; }
+.cv-info > :last-child { min-width: 0; overflow-wrap: anywhere; }
+.cv-left .cv-link { color: var(--cv-left-link); text-decoration: underline; text-decoration-style: dotted; }
+
+.cv-tech { margin-bottom: 4px; line-height: 1.3; }
+.cv-tech-name { font-size: 8.5pt; font-weight: bold; }
+.cv-tech-name::after { content: " "; }
+.cv-tech-desc { font-size: 7.5pt; color: var(--cv-left-muted); }
+
+/* ── Right column ── */
+.cv-right {
+    flex: 1;
+    padding: 18px 16px;
+}
+
+.cv-heading {
+    text-align: center;
+    font-size: 14pt;
+    letter-spacing: 2px;
+    color: var(--cv-accent-dark);
+    border-bottom: 2px solid var(--cv-accent-dark);
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+}
+
+.cv-heading-edu { margin-top: 4px; }
+
+.cv-job { margin-bottom: 12px; break-inside: avoid; }
+
+.cv-job-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.cv-org { font-weight: bold; font-size: 10pt; color: var(--cv-accent-dark); }
+.cv-meta { font-size: 8pt; color: #333; text-align: right; white-space: nowrap; }
+
+.cv-bullets li {
+    font-size: 8.5pt;
+    line-height: 1.4;
+    padding-left: 10px;
+    text-indent: -10px;
+}
+
+.cv-bullets li::before { content: "•"; display: inline-block; width: 10px; text-indent: 0; }
+
+.cv-stack {
+    font-size: 7.5pt;
+    color: #546e7a;
+    margin-top: 2px;
+    line-height: 1.35;
+}
+
+.cv-edu {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    font-size: 8.5pt;
+    line-height: 1.6;
+}
+
+.cv-degree { font-weight: bold; }
+.cv-sep { color: #888; }
+.cv-edu-date { margin-left: auto; color: #555; white-space: nowrap; }
+.cv-right .cv-link { color: var(--cv-accent); text-decoration: underline; text-decoration-style: dotted; }
+
+/* ── Small screens: stack the columns ── */
+@media screen and (max-width: 820px) {
+    .cv { width: auto; min-height: 0; margin: 0 0 24px; flex-direction: column; box-shadow: none; }
+    .cv-left { width: auto; min-width: 0; }
+    .cv-job-head, .cv-edu { flex-wrap: wrap; }
+    .cv-meta { white-space: normal; text-align: left; }
+}
+
+/* ── Print ── */
+@page { size: A4 portrait; margin: 0; }
+
+@media print {
+    html, body {
+        background: #fff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .cv-toolbar { display: none !important; }
+
+    /* A hair under A4 (297mm): an exact 297mm page rounds over and spills into a blank 2nd page,
+       while this still lets the left column reach the bottom edge. */
+    .cv { width: 210mm; min-height: 296mm; margin: 0; box-shadow: none; }
+}

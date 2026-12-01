@@ -1,78 +1,204 @@
 ﻿@page "/"
-@using BlazorWebCV.Models
+@inject CvData Cv
 
-@if (_matrix)
-{
-    <div style="left: 45%;margin-top: 30%" class="lds-hourglass">
-    </div>
-}
-else
-{
-    <MudGrid UserAttributes="@(new Dictionary<string, object>() { { "id", SectionModel.Profile } })">
-        <MudItem xs="12">
-            <MudCard>
-                <MudDivider Style="margin:0;"/>
-                <MudCardContent @onclick="OnClick" Class="appBackgroundColor" Style=";cursor: pointer;">
-                    <MudCarousel @bind-SelectedIndex="_count"  Style="height: 150px;text-align: center" ShowBullets="false" ShowArrows="false" AutoCycleTime="TimeSpan.FromSeconds(10)" TData="object">
-                        <MudCarouselItem  Transition="Transition.Custom" CustomTransitionEnter="@AnimationEntrance" CustomTransitionExit="@AnimationExit">
-                            <MudText Style="margin-top: 1%;">
-                                My name is Karakoulak Spyridon.<br/>
-                                I am a Software Engineer with a passion for new technologies and progression.<br/>
-                                Programming is a way of life that I find particularly exciting, combining innovation, <br/>
-                                challenges and future growth.<br/>
-                            </MudText>
-                        </MudCarouselItem>
-                        <MudCarouselItem Transition="Transition.Custom" CustomTransitionEnter="@AnimationEntrance" CustomTransitionExit="@AnimationExit">
-                            <MudText  Style="margin-top: 1%;">
-                                Currently I enjoy working on distributed systems using C# and .NET! <br/>
-                                I develop and maintain web and software applications! <br/>
-                            </MudText>
-                        </MudCarouselItem>
-                        <MudCarouselItem Transition="Transition.Custom" CustomTransitionEnter="@AnimationEntrance" CustomTransitionExit="@AnimationExit">
-                            <img  style="height: 150px;width: 100%;" src="images/lightlogo.webp"/>
-                        </MudCarouselItem>
-                    </MudCarousel>
-                </MudCardContent>
-                <MudDivider Style="margin:0;"/>
-            </MudCard>
-        </MudItem>
-        <MudItem UserAttributes="@(new Dictionary<string, object>() { { "id", SectionModel.Experience } })" xs="12" Class="appBackgroundColor" Style="padding:0;">
-            <MudDivider Style="margin:0;"/>
-            <h3 style="text-align: center;margin: 20px">Experience</h3>
-            <MudDivider Style="margin:0;"/>
-        </MudItem>
-        <MudItem xs="12">
-            <Experience/>
-        </MudItem>
-        <MudItem UserAttributes="@(new Dictionary<string, object>() { { "id", SectionModel.Tools } })" xs="12" Class="appBackgroundColor" style=";padding:0">
-            <MudDivider Style="margin:0;"/>
-            <h3 style="text-align: center;margin: 20px">Tools - Technologies - Methodologies</h3>
-            <MudDivider Style="margin:0;"/>
-        </MudItem>
-        <MudItem xs="12">
-            <Tools/>
-        </MudItem>
-        <MudItem UserAttributes="@(new Dictionary<string, object>() { { "id", SectionModel.Skills } })" xs="12" Class="appBackgroundColor" style=";padding:0">
-            <MudDivider Style="margin:0;"/>
-            <h3 style="text-align: center;margin: 20px">Skills</h3>
-            <MudDivider Style="margin:0;"/>
-        </MudItem>
-        <MudItem xs="12">
-            <Skills/>
-        </MudItem>
-        <MudItem UserAttributes="@(new Dictionary<string, object>() { { "id", SectionModel.Copyright } })" xs="12" Class="appBackgroundColor" style=";padding:0">
-            <MudDivider Style="margin:0;"/>
-            <div style="text-align: center; margin: 20px">
-                <p>The code is open source and everything used in this project can be found there</p>
-                <p> along with their respectable links.Click <a target="_blank" style="color: dodgerblue" href="https://github.com/MrSpyretos/KarakoulakCV">here</a> for source code.</p>
+<PageTitle>@Cv.Name · @Cv.Title</PageTitle>
+
+@* ───────────── Hero ───────────── *@
+<section id="about" class="hero">
+    <MudContainer MaxWidth="MaxWidth.Medium">
+        <div class="hero-grid">
+            <div class="hero-photo-wrap">
+                <img class="hero-photo" src="@Cv.Photo" alt="Portrait of @Cv.Name" width="220" height="246"/>
             </div>
-            <MudDivider Style="margin:0;"/>
-        </MudItem>
-    </MudGrid>
-    <div style="height: 50px"></div>
-}
+            <div class="hero-copy">
+                <MudText Typo="Typo.overline" Class="eyebrow">@Cv.Title</MudText>
+                <MudText Typo="Typo.h2" HtmlTag="h1" Class="hero-name">@Cv.Name</MudText>
+                <MudText Typo="Typo.body1" Class="hero-location">
+                    <MudIcon Icon="@Icons.Material.Rounded.LocationOn" Size="Size.Small"/> @Cv.Location
+                </MudText>
+                <MudText Typo="Typo.body1" Class="hero-summary">@Cv.Summary</MudText>
+                <div class="hero-actions">
+                    <MudButton Href="cv?print=1" Target="_blank"
+                               Variant="Variant.Filled" Color="Color.Primary" DropShadow="false"
+                               StartIcon="@Icons.Material.Rounded.Download" Size="Size.Large">
+                        Download CV
+                    </MudButton>
+                    <MudButton Href="@($"mailto:{Cv.Email}")"
+                               Variant="Variant.Outlined" Color="Color.Primary"
+                               StartIcon="@Icons.Material.Rounded.Email" Size="Size.Large">
+                        Get in touch
+                    </MudButton>
+                    <div class="hero-socials">
+                        @foreach (var link in SocialLinks)
+                        {
+                            <MudTooltip Text="@link.Label">
+                                <MudIconButton Href="@link.Url" Target="_blank" rel="noopener"
+                                               Icon="@IconFor(link.Kind)" aria-label="@link.Label"/>
+                            </MudTooltip>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </MudContainer>
+</section>
 
-@code
-{
+@* ───────────── Experience ───────────── *@
+<section id="experience" class="section">
+    <MudContainer MaxWidth="MaxWidth.Medium">
+        <SectionHeading Eyebrow="Where I've worked" Title="Experience"/>
+        <ol class="timeline">
+            @foreach (var job in Cv.Experience)
+            {
+                <li class="timeline-item">
+                    <span class="timeline-dot @(string.IsNullOrWhiteSpace(job.End) ? "current" : "")" aria-hidden="true"></span>
+                    <MudPaper Outlined="true" Class="card job">
+                        <div class="job-head">
+                            <div>
+                                <MudText Typo="Typo.h6" HtmlTag="h3" Class="job-role">@job.Role</MudText>
+                                <MudText Typo="Typo.subtitle1" Class="job-company">@job.Company</MudText>
+                            </div>
+                            <div class="job-meta">
+                                <span class="job-dates">@Period.Pretty(job.Start, job.End)</span>
+                                <span class="muted">@Period.Duration(job.Start, job.End) · @job.Location</span>
+                            </div>
+                        </div>
+                        @{ var expanded = _expandedJobs.Contains(job); }
+                        <ul class="job-highlights @(expanded ? "expanded" : "")">
+                            @foreach (var h in job.Highlights)
+                            {
+                                <li>@h</li>
+                            }
+                        </ul>
+                        @if (job.Highlights.Count > CollapsedHighlights)
+                        {
+                            @* Only visible on phones, where the remaining bullets are collapsed (see app.css). *@
+                            <MudButton Class="show-more" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small"
+                                       EndIcon="@(expanded ? Icons.Material.Rounded.ExpandLess : Icons.Material.Rounded.ExpandMore)"
+                                       OnClick="() => ToggleJob(job)"
+                                       aria-expanded="@(expanded ? "true" : "false")">
+                                @(expanded ? "Show less" : $"Show {job.Highlights.Count - CollapsedHighlights} more")
+                            </MudButton>
+                        }
+                        @if (job.Stack.Count > 0)
+                        {
+                            <div class="chips" aria-label="Technologies used">
+                                @foreach (var tech in job.Stack)
+                                {
+                                    <span class="chip">@tech</span>
+                                }
+                            </div>
+                        }
+                    </MudPaper>
+                </li>
+            }
+        </ol>
+    </MudContainer>
+</section>
 
+@* ───────────── Skills ───────────── *@
+<section id="skills" class="section section-alt">
+    <MudContainer MaxWidth="MaxWidth.Medium">
+        <SectionHeading Eyebrow="What I work with" Title="Skills & Technologies"/>
+        <div class="skills-grid">
+            @foreach (var group in Cv.Skills)
+            {
+                <MudPaper Outlined="true" Class="card skill-card">
+                    <MudText Typo="Typo.subtitle2" HtmlTag="h3" Class="skill-title">@group.Name</MudText>
+                    <div class="chips">
+                        @foreach (var item in group.Items)
+                        {
+                            <span class="chip">@item</span>
+                        }
+                    </div>
+                </MudPaper>
+            }
+            <MudPaper Outlined="true" Class="card skill-card">
+                <MudText Typo="Typo.subtitle2" HtmlTag="h3" Class="skill-title">Languages</MudText>
+                <div class="chips">
+                    @foreach (var lang in Cv.Languages)
+                    {
+                        <span class="chip">@lang.Name <span class="muted">· @lang.Level</span></span>
+                    }
+                </div>
+            </MudPaper>
+        </div>
+    </MudContainer>
+</section>
+
+@* ───────────── Education ───────────── *@
+<section id="education" class="section">
+    <MudContainer MaxWidth="MaxWidth.Medium">
+        <SectionHeading Eyebrow="Where I've studied" Title="Education"/>
+        <div class="edu-grid">
+            @foreach (var edu in Cv.Education)
+            {
+                <MudPaper Outlined="true" Class="card edu-card">
+                    <MudText Typo="Typo.caption" Class="muted">@Period.Pretty(edu.Start, edu.End)</MudText>
+                    <MudText Typo="Typo.subtitle1" HtmlTag="h3" Class="edu-degree">@edu.Degree</MudText>
+                    @if (!string.IsNullOrWhiteSpace(edu.Url))
+                    {
+                        <MudLink Href="@edu.Url" Target="_blank" rel="noopener" Typo="Typo.body2">@edu.School</MudLink>
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.body2">@edu.School</MudText>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(edu.Note))
+                    {
+                        <MudText Typo="Typo.body2" Class="muted mt-2">@edu.Note</MudText>
+                    }
+                </MudPaper>
+            }
+        </div>
+    </MudContainer>
+</section>
+
+@* ───────────── Contact / footer ───────────── *@
+<footer id="contact" class="section contact">
+    <MudContainer MaxWidth="MaxWidth.Medium" Class="text-center">
+        <MudText Typo="Typo.overline" Align="Align.Center" Class="eyebrow">Contact</MudText>
+        <MudText Typo="Typo.h4" HtmlTag="h2" Align="Align.Center" Class="section-title mb-3">Let's build something</MudText>
+        <MudText Align="Align.Center" Class="muted mx-auto mb-6" Style="max-width: 520px">
+            Open to conversations about backend, cloud and .NET roles or projects. The fastest way to reach me is email.
+        </MudText>
+        <div class="d-flex justify-center flex-wrap gap-3 mb-6">
+            <MudButton Href="@($"mailto:{Cv.Email}")" Variant="Variant.Filled" Color="Color.Primary" DropShadow="false"
+                       StartIcon="@Icons.Material.Rounded.Email" Size="Size.Large">
+                @Cv.Email
+            </MudButton>
+        </div>
+        <div class="d-flex justify-center gap-1 mb-10">
+            @foreach (var link in SocialLinks)
+            {
+                <MudIconButton Href="@link.Url" Target="_blank" rel="noopener"
+                               Icon="@IconFor(link.Kind)" aria-label="@link.Label"/>
+            }
+        </div>
+        <MudText Typo="Typo.caption" Align="Align.Center" Class="muted d-block footer-note">
+            © @DateTime.Now.Year @Cv.Name · Built with Blazor WebAssembly &amp; MudBlazor ·
+            <MudLink Href="@Cv.SourceCodeUrl" Target="_blank" rel="noopener" Typo="Typo.caption">Source on GitHub</MudLink>
+        </MudText>
+    </MudContainer>
+</footer>
+
+@code {
+    // Keep in sync with the li:nth-child(n+3) rule in app.css.
+    private const int CollapsedHighlights = 2;
+    private readonly HashSet<Job> _expandedJobs = [];
+
+    private void ToggleJob(Job job)
+    {
+        if (!_expandedJobs.Remove(job)) _expandedJobs.Add(job);
+    }
+
+    // The website link is where visitors already are, so it isn't repeated in the site's icon rows.
+    private IEnumerable<LinkItem> SocialLinks => Cv.Links.Where(l => l.Kind != "website");
+
+    private static string IconFor(string kind) => kind switch
+    {
+        "github" => Icons.Custom.Brands.GitHub,
+        "linkedin" => Icons.Custom.Brands.LinkedIn,
+        _ => Icons.Material.Rounded.Language,
+    };
 }

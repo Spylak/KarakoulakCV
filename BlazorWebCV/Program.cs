@@ -1,35 +1,17 @@
-global using BlazorWebCV.Constants;
-using System;
-using System.Net.Http;
 using BlazorWebCV;
-using BlazorWebCV.Components.Chat;
-using BlazorWebCV.Components.Experience;
-using BlazorWebCV.Components.Skills;
-using BlazorWebCV.Components.Tools;
-using BlazorWebCV.Services;
-using BlazorWebCV.Services.IServices;
-using BlazorWebCV.State;
+using BlazorWebCV.Models;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 using MudBlazor.Services;
-using MudExtensions.Services;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
+builder.RootComponents.Add<HeadOutlet>("head::after");
+
 builder.Services.AddMudServices();
-builder.Services.AddMudExtensions();
-builder.Services.AddOptions();
-builder.Services.AddSingleton<ChatState>();
-builder.Services.AddSingleton<AppState>();
-builder.Services.Configure<SkillsModel>(options =>
-    builder.Configuration.GetSection("Skills").Bind(options));
-builder.Services.Configure<ToolsModel>(options =>
-    builder.Configuration.Bind(options));
-builder.Services.Configure<ExperienceModel>(options =>
-    builder.Configuration.Bind(options));
-builder.Services.AddScoped(
-    sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
-builder.Services.AddTransient<IGlobalFunctionService, GlobalFunctionService>();
+
+var cv = builder.Configuration.GetSection("Cv").Get<CvData>()
+         ?? throw new InvalidOperationException("Missing \"Cv\" section in wwwroot/appsettings.json.");
+builder.Services.AddSingleton(cv);
 
 await builder.Build().RunAsync();

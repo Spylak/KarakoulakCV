@@ -1,87 +1,105 @@
 @inherits LayoutComponentBase
-@implements IBrowserViewportObserver
-@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject CvData Cv
 
-<MudThemeProvider IsDarkMode="AppState.Theme == AppConstants.DarkTheme" 
-                  Theme="_theme"/>
-<MudDialogProvider/>
-<MudPopoverProvider />
-<MudSnackbarProvider/>
-<CascadingValue Value="AppState.CurrentBreakPoint" Name="Breakpoint">
-    <MudLayout>
-        <MudAppBar Elevation="1" Dense="false">
-            <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => AppState.ToggleLeftNavMenu())"/>
-            <MudFab Size="Size.Small" OnClick="@((e) => AppState.ToggleTheme())"
-                    StartIcon="@Icons.Material.Filled.WbSunny"
-                    IconColor="AppState.ButtonColor"
-                    Style="background-color: rgb(128,128,128)">
-            </MudFab>
+<MudThemeProvider @ref="_themeProvider" Theme="SiteTheme.Theme" IsDarkMode="_isDark"/>
+<MudPopoverProvider/>
+
+<MudLayout>
+    <MudAppBar Elevation="0" Fixed="true" Class="site-appbar">
+        <MudContainer MaxWidth="MaxWidth.Medium" Class="d-flex align-center gap-1 px-0 px-sm-2">
+            <a href="#about" class="brand" aria-label="Back to top">
+                <span class="brand-mark">@Initials</span>
+                <span class="brand-name d-none d-sm-inline">@Cv.Name</span>
+            </a>
             <MudSpacer/>
-            <MudIconButton Icon="@Icons.Material.Filled.PictureAsPdf"
-                           Color="Color.Inherit"
-                           title="Download CV as PDF"
-                           OnClick="DownloadCv"/>
-            @if (AppState.CurrentPage.Equals(""))
-            {
-                <MudIconButton Icon="@(AppState.RightNavMenuOpened ? Icons.Material.Filled.PinInvoke : Icons.Material.Filled.PinEnd)"
+            <nav class="d-none d-md-flex gap-1" aria-label="Sections">
+                @foreach (var (label, href) in Sections)
+                {
+                    <MudButton Href="@href" Variant="Variant.Text" Color="Color.Inherit" Class="nav-link">@label</MudButton>
+                }
+            </nav>
+            <MudTooltip Text="@(_isDark ? "Switch to light mode" : "Switch to dark mode")">
+                <MudIconButton Icon="@(_isDark ? Icons.Material.Rounded.LightMode : Icons.Material.Rounded.DarkMode)"
                                Color="Color.Inherit"
-                               Edge="Edge.Start"
-                               OnClick="@((e) => AppState.ToggleRightNavMenu())"/>
-            }
-        </MudAppBar>
+                               OnClick="ToggleThemeAsync"
+                               aria-label="Toggle dark mode"/>
+            </MudTooltip>
+            <MudButton Href="cv" Target="_blank"
+                       Variant="Variant.Outlined" Color="Color.Primary"
+                       StartIcon="@Icons.Material.Rounded.Description"
+                       Size="Size.Small" Class="ml-1 d-none d-sm-flex">
+                CV
+            </MudButton>
+            <div class="d-flex d-md-none">
+                <MudMenu Icon="@Icons.Material.Rounded.Menu" Color="Color.Inherit" AriaLabel="Open navigation"
+                         AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+                    @foreach (var (label, href) in Sections)
+                    {
+                        <MudMenuItem Href="@href">@label</MudMenuItem>
+                    }
+                    <MudMenuItem Href="cv" Target="_blank" Icon="@Icons.Material.Rounded.Description">CV</MudMenuItem>
+                </MudMenu>
+            </div>
+        </MudContainer>
+    </MudAppBar>
 
-        <MudDrawer @bind-Open="AppState.LeftNavMenuOpened"
-                   ClipMode="DrawerClipMode.Always"
-                   Variant="DrawerVariant.Responsive"
-                   Elevation="2"
-                   Style="max-width: 100%">
-            <LeftNavMenu CurrentBreakPoint="AppState.CurrentBreakPoint"/>
-        </MudDrawer>
-        @if (AppState.CurrentPage.Equals(""))
+    <MudMainContent>
+        @Body
+    </MudMainContent>
+</MudLayout>
+
+<MudScrollToTop TopOffset="600">
+    <MudFab Color="Color.Primary" StartIcon="@Icons.Material.Rounded.ArrowUpward" Size="Size.Medium"
+            aria-label="Scroll to top"/>
+</MudScrollToTop>
+
+@code {
+    private static readonly (string Label, string Href)[] Sections =
+    [
+        ("Experience", "#experience"),
+        ("Skills", "#skills"),
+        ("Education", "#education"),
+        ("Contact", "#contact"),
+    ];
+
+    private MudThemeProvider _themeProvider = null!;
+    private bool _isDark = true;
+    private bool _followSystem;
+
+    private string Initials => string.Concat(Cv.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(p => p[0]));
+
+    protected override void OnInitialized()
+    {
+        // Resolve the theme synchronously (saved choice, else OS preference) so the first paint
+        // already uses the right palette instead of flashing dark → light.
+        if (JS is IJSInProcessRuntime js)
         {
-            <MudDrawer @bind-Open="AppState.RightNavMenuOpened"
-                       ClipMode="DrawerClipMode.Always"
-                       Fixed="true"
-                       OpenMiniOnHover="false"
-                       Anchor="Anchor.Right"
-                       Variant="DrawerVariant.Mini" Elevation="2">
-                <RightNavMenu/>
-            </MudDrawer>
+            var saved = js.Invoke<string?>("site.getTheme");
+            _followSystem = saved is null;
+            _isDark = saved is null ? js.Invoke<bool>("site.systemPrefersDark") : saved == "dark";
         }
-        <MudMainContent Style="overflow: hidden">
-            <Chat/>
-            @Body
-            <MudScrollToTop
-                Style="position: fixed;bottom: 5vh;z-index: 999999"
-                UserAttributes="@(new Dictionary<string, object>() { { "title", "Scroll to top." } })">
-                <MudFab
-                    Color="Color.Primary" StartIcon="@Icons.Material.Filled.ArrowCircleUp"/>
-            </MudScrollToTop>
-        </MudMainContent>
-    </MudLayout>
-</CascadingValue>
+    }
 
-<style>
-    .mud-toolbar{
-        padding-right: 0;
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && _followSystem)
+        {
+            await _themeProvider.WatchSystemDarkModeAsync(OnSystemThemeChanged);
+        }
     }
-    
-    .mud-input.mud-input-outlined:focus-within .mud-input-outlined-border {
-        border-width: 2px;
-        border-color: @(AppState.ButtonColor == Color.Dark ? "white" : "greenyellow");
+
+    private Task OnSystemThemeChanged(bool dark)
+    {
+        if (!_followSystem) return Task.CompletedTask;
+        _isDark = dark;
+        return InvokeAsync(StateHasChanged);
     }
-    
-    .mud-tabs-toolbar {
-        position: relative;
-        background-color: transparent;
+
+    private async Task ToggleThemeAsync()
+    {
+        _isDark = !_isDark;
+        _followSystem = false;
+        await JS.InvokeVoidAsync("site.setTheme", _isDark ? "dark" : "light");
     }
-    
-    .mud-tab.mud-tab-active {
-        color: inherit;
-    }
-    
-    .appBackgroundColor {
-        background-color: @AppState.BackgroundColor;
-    }
-    
-</style>
+}
