@@ -3,8 +3,8 @@
   "short_name": "KarakoulakCV",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#03173d",
+  "background_color": "#22130f",
+  "theme_color": "#22130f",
   "icons": [
     {
       "src": "favicon-310.png",
