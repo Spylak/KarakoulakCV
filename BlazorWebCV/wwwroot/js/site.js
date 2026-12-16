@@ -8,10 +8,6 @@ window.site = {
         document.documentElement.setAttribute('data-theme', value);
     },
 
-    systemPrefersDark: function () {
-        return window.matchMedia('(prefers-color-scheme: dark)').matches;
-    },
-
     // Waits for stylesheets, web fonts and images so the printed CV is complete.
     printWhenReady: async function () {
         const sheets = [...document.querySelectorAll('link[rel="stylesheet"]')]

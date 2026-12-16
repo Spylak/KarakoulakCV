@@ -1,6 +1,6 @@
 ﻿/* ───────── Boot screen (before Blazor starts; no MudBlazor variables yet) ───────── */
-:root { --boot-bg: #f8fafc; --boot-fg: #0f172a; --boot-muted: #475569; --boot-track: #e2e8f0; --boot-accent: #4f46e5; }
-:root[data-theme="dark"] { --boot-bg: #0b0f19; --boot-fg: #e5e7eb; --boot-muted: #9ca3af; --boot-track: #1f2937; --boot-accent: #818cf8; }
+:root { --boot-bg: #f4efe9; --boot-fg: #2b1d16; --boot-muted: #6b5547; --boot-track: #ddd2c6; --boot-accent: #8a4a24; }
+:root[data-theme="dark"] { --boot-bg: #22130f; --boot-fg: #f6e8de; --boot-muted: #cfb3a3; --boot-track: #4a2e24; --boot-accent: #f0a07a; }
 
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -155,7 +155,7 @@ section[id], footer[id] { scroll-margin-top: calc(var(--appbar-h) + 8px); }
     object-fit: cover;
     object-position: top;
     border-radius: 50%;
-    background: #fff;
+    background: var(--mud-palette-surface);
     border: 4px solid var(--mud-palette-background);
 }
 

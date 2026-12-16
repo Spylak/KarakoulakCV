@@ -65,41 +65,23 @@
 
     private MudThemeProvider _themeProvider = null!;
     private bool _isDark = true;
-    private bool _followSystem;
 
     private string Initials => string.Concat(Cv.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(p => p[0]));
 
     protected override void OnInitialized()
     {
-        // Resolve the theme synchronously (saved choice, else OS preference) so the first paint
-        // already uses the right palette instead of flashing dark → light.
+        // Dark is the default; a saved choice wins. Resolved synchronously so the first paint
+        // already uses the right palette.
         if (JS is IJSInProcessRuntime js)
         {
             var saved = js.Invoke<string?>("site.getTheme");
-            _followSystem = saved is null;
-            _isDark = saved is null ? js.Invoke<bool>("site.systemPrefersDark") : saved == "dark";
+            _isDark = saved is null || saved == "dark";
         }
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender && _followSystem)
-        {
-            await _themeProvider.WatchSystemDarkModeAsync(OnSystemThemeChanged);
-        }
-    }
-
-    private Task OnSystemThemeChanged(bool dark)
-    {
-        if (!_followSystem) return Task.CompletedTask;
-        _isDark = dark;
-        return InvokeAsync(StateHasChanged);
     }
 
     private async Task ToggleThemeAsync()
     {
         _isDark = !_isDark;
-        _followSystem = false;
         await JS.InvokeVoidAsync("site.setTheme", _isDark ? "dark" : "light");
     }
 }
